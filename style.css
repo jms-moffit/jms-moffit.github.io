@@ -1,0 +1,7 @@
+body{background:#faf9f6;color:#2f3437;font-family:'Source Sans 3',Arial,sans-serif;font-size:1.1rem}
+h1,h2,h3,.navbar-brand{font-family:'Zilla Slab',Georgia,serif;color:#2f5d50}
+h1{font-size:3rem} h2{border-bottom:3px solid #4b9cd3;padding-bottom:.3rem;margin-bottom:1rem} h3{font-size:1.25rem}
+.top{background:#2f5d50;padding:1rem 0} .top a,.top .navbar-brand{color:#fff;text-decoration:none} .top a:hover{text-decoration:underline}
+.meta{font-weight:600}
+.btn-main{background:#2f5d50;color:#fff} .btn-main:hover{background:#21453b;color:#fff}
+.btn-line{border:2px solid #4b9cd3;color:#2f3437} .btn-line:hover{background:#4b9cd3;color:#111}

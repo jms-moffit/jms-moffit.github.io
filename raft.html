@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raft Run</title>
+<style>
+body{margin:0;padding:1rem;text-align:center;background:#2f3437;color:#fff;font-family:Arial,sans-serif}
+h1{font-family:Georgia,serif;margin:.2rem}
+a{color:#9fd0f0}
+canvas{width:100%;max-width:360px;touch-action:none;border:4px solid #c9a875;border-radius:8px;cursor:grab}
+button{margin:.3rem;padding:.6rem 1rem;border:0;border-radius:4px;background:#4b9cd3;color:#111;font-weight:bold;cursor:pointer}
+button:disabled{background:#777;color:#eee;cursor:default}
+</style>
+</head>
+<body>
+<h1>Raft Run</h1>
+<p id="msg">Pick a river, then drag your raft around the rocks and logs.</p>
+<div id="levels"></div>
+<canvas width="360" height="540"></canvas>
+<p><a href="river.html">Back to the river page</a></p>
+<script>
+const rivers=[
+ {name:'Snake',time:20,speed:170,gap:.8,water:'#3d8c7a',bank:'#2f5d50'},
+ {name:'Gates of Lodore',time:25,speed:220,gap:.65,water:'#4a7f8c',bank:'#8a3f2b'},
+ {name:'Salmon',time:30,speed:270,gap:.5,water:'#2f6f9f',bank:'#59524a'}];
+const c=document.querySelector('canvas'),g=c.getContext('2d'),msg=document.getElementById('msg');
+let unlocked=0,level=0,playing=false,raft,things,lives,left,spawn,safe,last,drag;
+function buttons(){
+ const box=document.getElementById('levels');box.innerHTML='';
+ rivers.forEach((r,i)=>{const b=document.createElement('button');b.textContent=(i>unlocked?'🔒 ':'')+r.name;b.disabled=i>unlocked;b.onclick=()=>start(i);box.appendChild(b);});
+}
+function start(i){level=i;raft={x:180,y:450};things=[];lives=3;left=rivers[i].time;spawn=0;safe=0;drag=null;playing=true;last=performance.now();msg.textContent='Drag the raft. Stay off the rocks!';}
+c.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId);};
+c.onpointerup=c.onpointercancel=()=>drag=null;
+c.onpointermove=e=>{
+ if(!drag||!playing)return;
+ const k=c.width/c.clientWidth;
+ raft.x=Math.max(45,Math.min(315,raft.x+(e.clientX-drag.x)*k));
+ raft.y=Math.max(40,Math.min(500,raft.y+(e.clientY-drag.y)*k));
+ drag={x:e.clientX,y:e.clientY};
+};
+function update(dt){
+ const r=rivers[level];left-=dt;spawn-=dt;safe-=dt;
+ if(spawn<=0){const log=Math.random()<.35,w=log?90:40;things.push({x:25+Math.random()*(310-w),y:-40,w,h:log?18:34,log});spawn=r.gap;}
+ for(const t of things){
+  t.y+=r.speed*dt;
+  if(safe<=0&&raft.x+18>t.x&&raft.x-18<t.x+t.w&&raft.y+30>t.y&&raft.y-30<t.y+t.h){lives--;safe=1.2;}
+ }
+ things=things.filter(t=>t.y<560);
+ if(lives<=0){playing=false;msg.textContent='You flipped! Pick a river to try again.';}
+ else if(left<=0){playing=false;unlocked=Math.max(unlocked,Math.min(level+1,2));buttons();msg.textContent=level<2?'You made it! Next river unlocked.':'You ran the Salmon! Bucket list complete.';}
+}
+function box(color,x,y,w,h,round){g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,round);g.fill();}
+function draw(now){
+ const r=rivers[level];
+ box(r.water,0,0,360,540,0);box(r.bank,0,0,22,540,0);box(r.bank,338,0,22,540,0);
+ for(let i=0;i<9;i++)box('#ffffff55',50+(i*97)%250,(i*83+now*.12)%540,26,4,2);
+ if(things)for(const t of things)box(t.log?'#7a4f2a':'#555b60',t.x,t.y,t.w,t.h,t.log?8:16);
+ if(raft&&!(safe>0&&Math.floor(now/100)%2)){
+  box('#e8b23a',raft.x-24,raft.y-36,48,72,20);box('#2f3437',raft.x-13,raft.y-24,26,48,10);
+  box('#c9a875',raft.x-44,raft.y-3,88,6,3);box('#d9534f',raft.x-8,raft.y-8,16,16,8);
+ }
+ if(playing){g.fillStyle='#fff';g.font='bold 18px Arial';g.fillText('Lives '+lives,30,26);g.fillText(Math.ceil(left)+'s',295,26);}
+}
+function loop(now){if(playing){update(Math.min((now-last)/1000,.05));last=now;}draw(now);requestAnimationFrame(loop);}
+buttons();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
