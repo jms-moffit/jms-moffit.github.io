@@ -5,3 +5,12 @@ h1{font-size:3rem} h2{border-bottom:3px solid #4b9cd3;padding-bottom:.3rem;margi
 .meta{font-weight:600}
 .btn-main{background:#2f5d50;color:#fff} .btn-main:hover{background:#21453b;color:#fff}
 .btn-line{border:2px solid #4b9cd3;color:#2f3437} .btn-line:hover{background:#4b9cd3;color:#111}
+.viz{width:100%;height:700px;border:0}
+.banner{position:relative}
+.banner img{width:100%;height:560px;object-fit:cover;object-position:center 40%}
+.intro{background:#faf9f6;padding:1.5rem}
+@media(min-width:992px){.intro{position:absolute;left:2rem;bottom:2rem;max-width:360px;border-radius:6px;border-bottom:6px solid #4b9cd3}}
+.box{height:100%;background:#fff;padding:1.5rem;border-top:6px solid #4b9cd3}
+.box a{color:#1d5f8a;font-weight:600}
+.side{width:100%;height:700px;object-fit:cover}
+@media(max-width:991px){.side{height:420px}}
